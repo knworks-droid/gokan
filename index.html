@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>五感メモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f7f0eb;
+  --bg-elevated: #fdf8f5;
+  --bg-card: #fdf8f5;
+  --fg: #2c1a0e;
+  --fg-mid: #7a4f38;
+  --fg-dim: #b8907a;
+  --border: #e0c4b4;
+  --border-light: #ecd8cc;
+  --accent: #c1603a;
+  --sans-en: 'DM Sans', sans-serif;
+  --sans-ja: 'Zen Kaku Gothic New', sans-serif;
+  --radius: 10px;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: var(--sans-ja);
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(247,240,235,0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-title { display: flex; align-items: baseline; gap: 10px; }
+.header h1 {
+  font-family: var(--sans-en);
+  font-weight: 500;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.header .header-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: var(--fg-dim);
+  font-weight: 400;
+}
+.btn-add {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg-mid);
+  font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-add:active { background: var(--border); color: var(--fg); }
+
+.filter-bar {
+  display: flex; gap: 6px; padding: 14px 20px 8px;
+  overflow-x: auto;
+  -ms-overflow-style: none; scrollbar-width: none;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--sans-ja);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--fg-dim);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.filter-chip.active {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+
+.feed { padding: 8px 16px 100px; }
+.memo-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  animation: cardIn 0.3s ease both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.memo-card .card-image {
+  width: 100%; aspect-ratio: 16/9;
+  object-fit: cover; display: block;
+  filter: brightness(0.92) contrast(1.02);
+}
+.card-body { padding: 16px 18px; }
+.card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.card-date {
+  font-family: var(--sans-en);
+  font-size: 0.72rem; font-weight: 400;
+  color: var(--fg-dim); letter-spacing: 0.08em;
+}
+.sense-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-elevated);
+}
+.sense-badge .sense-icon {
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.sense-badge .sense-icon svg {
+  width: 14px; height: 14px;
+  stroke: var(--fg-mid); fill: none;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.sense-badge .sense-name {
+  font-size: 0.62rem; letter-spacing: 0.08em;
+  color: var(--fg-mid); font-weight: 500;
+}
+.card-text {
+  font-size: 0.88rem; line-height: 1.85;
+  color: var(--fg); font-weight: 300;
+  white-space: pre-wrap; word-break: break-word;
+}
+.card-actions {
+  display: flex; justify-content: flex-end; gap: 2px;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+.card-actions button {
+  background: none; border: none;
+  font-family: var(--sans-ja);
+  font-size: 0.68rem; letter-spacing: 0.06em;
+  color: var(--fg-dim); padding: 6px 14px;
+  cursor: pointer; border-radius: 6px;
+  transition: all 0.12s; font-weight: 400;
+}
+.card-actions button:active { background: var(--border); color: var(--fg-mid); }
+.card-actions .btn-delete:active { color: #b55; }
+
+.empty-state {
+  text-align: center; padding: 100px 20px; color: var(--fg-dim);
+}
+.empty-state .empty-mark {
+  font-family: var(--sans-en);
+  font-size: 2rem; font-weight: 300;
+  opacity: 0.2; margin-bottom: 16px;
+}
+.empty-state p {
+  font-size: 0.8rem; font-weight: 400;
+  letter-spacing: 0.04em; line-height: 1.8;
+}
+
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  width: 100%; max-width: 500px;
+  max-height: 90dvh; overflow-y: auto;
+  padding: 24px 20px 36px;
+  animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.modal-header h2 {
+  font-family: var(--sans-en);
+  font-weight: 500; font-size: 0.9rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.btn-close {
+  background: none; border: none;
+  font-size: 1rem; color: var(--fg-dim);
+  cursor: pointer; padding: 4px;
+}
+
+.field { margin-bottom: 22px; }
+.field-label {
+  font-size: 0.65rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--fg-dim);
+  font-weight: 500; margin-bottom: 10px; display: block;
+}
+.date-input {
+  width: 100%; font-family: var(--sans-en);
+  font-size: 0.85rem; font-weight: 400;
+  padding: 11px 14px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--bg);
+  color: var(--fg); outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none; color-scheme: light;
+}
+.date-input:focus { border-color: var(--fg-dim); }
+
+.sense-selector { display: flex; gap: 6px; flex-wrap: wrap; }
+.sense-option {
+  flex: 1; min-width: 56px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px; background: transparent;
+  cursor: pointer; transition: all 0.15s ease;
+  font-family: var(--sans-ja);
+}
+.sense-option svg {
+  width: 20px; height: 20px;
+  stroke: var(--fg-dim); fill: none;
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke 0.15s;
+}
+.sense-option .sense-label {
+  font-size: 0.58rem; letter-spacing: 0.08em;
+  color: var(--fg-dim); font-weight: 500;
+  transition: color 0.15s;
+}
+.sense-option.selected {
+  border-color: var(--accent);
+  background: rgba(193,96,58,0.08);
+}
+.sense-option.selected svg { stroke: var(--fg); }
+.sense-option.selected .sense-label { color: var(--fg); }
+
+.memo-textarea {
+  width: 100%; min-height: 130px;
+  font-family: var(--sans-ja);
+  font-size: 0.88rem; font-weight: 300;
+  line-height: 1.85; padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px; background: var(--bg);
+  color: var(--fg); outline: none;
+  resize: vertical; transition: border-color 0.2s;
+}
+.memo-textarea:focus { border-color: var(--fg-dim); }
+.memo-textarea::placeholder { color: var(--fg-dim); font-weight: 300; }
+
+.image-upload-area {
+  border: 1px dashed var(--border);
+  border-radius: 8px; padding: 24px;
+  text-align: center; cursor: pointer;
+  transition: all 0.15s; position: relative; overflow: hidden;
+}
+.image-upload-area:active { border-color: var(--fg-dim); }
+.image-upload-area .upload-icon { margin-bottom: 6px; }
+.image-upload-area .upload-icon svg {
+  width: 24px; height: 24px;
+  stroke: var(--fg-dim); fill: none;
+  stroke-width: 1.2; opacity: 0.5;
+}
+.image-upload-area .upload-text {
+  font-size: 0.68rem; color: var(--fg-dim); letter-spacing: 0.06em;
+}
+.image-upload-area input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.image-preview-wrap {
+  position: relative; border-radius: 8px;
+  overflow: hidden; display: none;
+}
+.image-preview-wrap img {
+  width: 100%; max-height: 200px;
+  object-fit: cover; display: block; border-radius: 8px;
+}
+.btn-remove-img {
+  position: absolute; top: 8px; right: 8px;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(0,0,0,0.6); color: #fff;
+  border: none; font-size: 0.8rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.btn-submit {
+  width: 100%; padding: 14px;
+  border: none; border-radius: 8px;
+  background: var(--fg); color: var(--bg);
+  font-family: var(--sans-ja);
+  font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.08em; cursor: pointer;
+  transition: opacity 0.15s; margin-top: 6px;
+}
+.btn-submit:active { opacity: 0.7; }
+
+.confirm-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.45);
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.confirm-overlay.active { display: flex; }
+.confirm-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px 24px;
+  max-width: 280px; width: 100%; text-align: center;
+}
+.confirm-box p {
+  font-size: 0.85rem; margin-bottom: 22px;
+  line-height: 1.6; font-weight: 400;
+}
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button {
+  flex: 1; padding: 10px; border-radius: 8px;
+  font-family: var(--sans-ja);
+  font-size: 0.75rem; font-weight: 500;
+  cursor: pointer; letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--fg-mid);
+  transition: all 0.12s;
+}
+.confirm-btns .btn-confirm-delete {
+  background: #b55; color: #fff; border-color: #b55;
+}
+
+.memo-count {
+  text-align: center; padding: 20px;
+  font-family: var(--sans-en);
+  font-size: 0.68rem; color: var(--fg-dim);
+  letter-spacing: 0.1em;
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <symbol id="icon-eye" viewBox="0 0 24 24">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="icon-ear" viewBox="0 0 24 24">
+    <path d="M6 8.5a6.5 6.5 0 0 1 13 0c0 3-2 4.5-3 6s-1 3.5-1 5a2 2 0 0 1-4 0"/>
+    <path d="M12 12a2 2 0 0 0 2-2"/>
+  </symbol>
+  <symbol id="icon-wind" viewBox="0 0 24 24">
+    <path d="M9.59 4.59A2 2 0 1 1 11 8H2"/>
+    <path d="M12.59 19.41A2 2 0 1 0 14 16H2"/>
+    <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"/>
+  </symbol>
+  <symbol id="icon-coffee" viewBox="0 0 24 24">
+    <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+    <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+    <line x1="6" y1="1" x2="6" y2="4"/>
+    <line x1="10" y1="1" x2="10" y2="4"/>
+    <line x1="14" y1="1" x2="14" y2="4"/>
+  </symbol>
+  <symbol id="icon-hand" viewBox="0 0 24 24">
+    <path d="M18 11V6a2 2 0 0 0-4 0"/>
+    <path d="M14 10V4a2 2 0 0 0-4 0v7"/>
+    <path d="M10 10.5V2a2 2 0 0 0-4 0v9"/>
+    <path d="M6 14v-3a2 2 0 0 0-4 0v7a8 8 0 0 0 16 0v-5a2 2 0 0 0-4 0"/>
+  </symbol>
+  <symbol id="icon-camera" viewBox="0 0 24 24">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </symbol>
+</svg>
+
+<div class="header">
+  <div class="header-title">
+    <h1>Sense Log</h1>
+    <span class="header-sub">五感メモ</span>
+  </div>
+  <button class="btn-add" onclick="openModal()" aria-label="新規メモ">+</button>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-chip active" data-filter="all">All</button>
+  <button class="filter-chip" data-filter="sight">視覚</button>
+  <button class="filter-chip" data-filter="hearing">聴覚</button>
+  <button class="filter-chip" data-filter="smell">嗅覚</button>
+  <button class="filter-chip" data-filter="taste">味覚</button>
+  <button class="filter-chip" data-filter="touch">触覚</button>
+</div>
+
+<div class="feed" id="feed"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New Memo</h2>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field" style="display:flex;gap:10px;">
+      <div style="flex:1.6"><label class="field-label">Date</label>
+      <input type="date" class="date-input" id="inputDate"></div>
+      <div style="flex:1"><label class="field-label">Time</label>
+      <input type="time" class="date-input" id="inputTime"></div>
+    </div>
+    <div class="field">
+      <label class="field-label">Sense</label>
+      <div class="sense-selector" id="senseSelector">
+        <button class="sense-option" data-sense="sight">
+          <svg><use href="#icon-eye"/></svg>
+          <span class="sense-label">視覚</span>
+        </button>
+        <button class="sense-option" data-sense="hearing">
+          <svg><use href="#icon-ear"/></svg>
+          <span class="sense-label">聴覚</span>
+        </button>
+        <button class="sense-option" data-sense="smell">
+          <svg><use href="#icon-wind"/></svg>
+          <span class="sense-label">嗅覚</span>
+        </button>
+        <button class="sense-option" data-sense="taste">
+          <svg><use href="#icon-coffee"/></svg>
+          <span class="sense-label">味覚</span>
+        </button>
+        <button class="sense-option" data-sense="touch">
+          <svg><use href="#icon-hand"/></svg>
+          <span class="sense-label">触覚</span>
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Memo</label>
+      <textarea class="memo-textarea" id="inputMemo" placeholder="感じたことを、言葉にしてみる"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Photo</label>
+      <div class="image-upload-area" id="uploadArea">
+        <div class="upload-icon"><svg><use href="#icon-camera"/></svg></div>
+        <div class="upload-text">タップして写真を追加</div>
+        <input type="file" accept="image/*" id="inputImage" onchange="handleImageSelect(event)">
+      </div>
+      <div class="image-preview-wrap" id="imagePreview">
+        <img id="previewImg" src="" alt="">
+        <button class="btn-remove-img" onclick="removeImage()">✕</button>
+      </div>
+    </div>
+    <button class="btn-submit" id="btnSubmit" onclick="saveMemo()">記録する</button>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p>このメモを削除しますか？</p>
+    <div class="confirm-btns">
+      <button onclick="closeConfirm()">キャンセル</button>
+      <button class="btn-confirm-delete" onclick="confirmDelete()">削除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'gokan_memos';
+const SENSES = {
+  sight:   { icon: 'icon-eye',    label: '視覚' },
+  hearing: { icon: 'icon-ear',    label: '聴覚' },
+  smell:   { icon: 'icon-wind',   label: '嗅覚' },
+  taste:   { icon: 'icon-coffee', label: '味覚' },
+  touch:   { icon: 'icon-hand',   label: '触覚' },
+};
+
+let memos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let editingId = null, selectedSense = null, currentImageData = null, deleteTargetId = null, currentFilter = 'all';
+
+function render() {
+  const feed = document.getElementById('feed');
+  let filtered = currentFilter === 'all' ? memos : memos.filter(m => m.sense === currentFilter);
+  if (filtered.length === 0) {
+    feed.innerHTML = `<div class="empty-state"><div class="empty-mark">/</div><p>まだメモがありません<br>＋ ボタンから記録を始めましょう</p></div>`;
+    return;
+  }
+  filtered.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : b.created - a.created);
+  feed.innerHTML = filtered.map(m => {
+    const s = SENSES[m.sense] || { icon: 'icon-eye', label: '?' };
+    const imgHtml = m.image ? `<img class="card-image" src="${m.image}" alt="">` : '';
+    return `<div class="memo-card">${imgHtml}<div class="card-body"><div class="card-top"><span class="card-date">${formatDate(m.date, m.time)}</span><div class="sense-badge"><span class="sense-icon"><svg><use href="#${s.icon}"/></svg></span><span class="sense-name">${s.label}</span></div></div><div class="card-text">${escapeHtml(m.text)}</div><div class="card-actions"><button onclick="editMemo('${m.id}')">編集</button><button class="btn-delete" onclick="deleteMemo('${m.id}')">削除</button></div></div></div>`;
+  }).join('');
+  feed.innerHTML += `<div class="memo-count">${memos.length} MEMO${memos.length !== 1 ? 'S' : ''}</div>`;
+}
+
+function formatDate(ds, ts) {
+  const d = new Date(ds + 'T00:00:00');
+  const w = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const base = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}  ${w[d.getDay()]}`;
+  return ts ? `${base}  ${ts}` : base;
+}
+function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function openModal(id) {
+  editingId = id || null; selectedSense = null; currentImageData = null;
+  document.getElementById('modalTitle').textContent = id ? 'Edit Memo' : 'New Memo';
+  document.getElementById('btnSubmit').textContent = id ? '更新する' : '記録する';
+  document.getElementById('inputDate').value = '';
+  document.getElementById('inputMemo').value = '';
+  document.getElementById('uploadArea').style.display = '';
+  document.getElementById('imagePreview').style.display = 'none';
+  document.querySelectorAll('.sense-option').forEach(b => b.classList.remove('selected'));
+  if (id) {
+    const m = memos.find(x => x.id === id);
+    if (m) {
+      document.getElementById('inputDate').value = m.date;
+      document.getElementById('inputTime').value = m.time || '';
+      document.getElementById('inputMemo').value = m.text;
+      selectSense(m.sense);
+      if (m.image) { currentImageData = m.image; document.getElementById('previewImg').src = m.image; document.getElementById('imagePreview').style.display = 'block'; document.getElementById('uploadArea').style.display = 'none'; }
+    }
+  } else {
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById('inputDate').value = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+    document.getElementById('inputTime').value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); editingId = null; }
+function selectSense(s) { selectedSense = s; document.querySelectorAll('.sense-option').forEach(b => b.classList.toggle('selected', b.dataset.sense === s)); }
+document.querySelectorAll('.sense-option').forEach(b => b.addEventListener('click', () => selectSense(b.dataset.sense)));
+
+function handleImageSelect(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); const MAX = 800;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) { if (w > h) { h = h*MAX/w; w = MAX; } else { w = w*MAX/h; h = MAX; } }
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+      currentImageData = c.toDataURL('image/jpeg', 0.7);
+      document.getElementById('previewImg').src = currentImageData;
+      document.getElementById('imagePreview').style.display = 'block';
+      document.getElementById('uploadArea').style.display = 'none';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeImage() { currentImageData = null; document.getElementById('imagePreview').style.display = 'none'; document.getElementById('uploadArea').style.display = ''; document.getElementById('inputImage').value = ''; }
+
+function saveMemo() {
+  const date = document.getElementById('inputDate').value;
+  const time = document.getElementById('inputTime').value;
+  const text = document.getElementById('inputMemo').value.trim();
+  if (!date || !selectedSense || !text) return;
+  if (editingId) {
+    const idx = memos.findIndex(m => m.id === editingId);
+    if (idx !== -1) { memos[idx].date = date; memos[idx].time = time; memos[idx].sense = selectedSense; memos[idx].text = text; memos[idx].image = currentImageData; }
+  } else {
+    memos.push({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), date, time, sense: selectedSense, text, image: currentImageData, created: Date.now() });
+  }
+  persist(); closeModal(); render();
+}
+
+function editMemo(id) { openModal(id); }
+function deleteMemo(id) { deleteTargetId = id; document.getElementById('confirmOverlay').classList.add('active'); }
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('active'); deleteTargetId = null; }
+function confirmDelete() { memos = memos.filter(m => m.id !== deleteTargetId); persist(); closeConfirm(); render(); }
+
+document.querySelectorAll('.filter-chip').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('.filter-chip').forEach(x => x.classList.remove('active'));
+  c.classList.add('active'); currentFilter = c.dataset.filter; render();
+}));
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memos)); }
+  catch(e) { const w = memos.filter(m=>m.image).sort((a,b)=>a.created-b.created); if(w.length){w[0].image=null;persist();} }
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+document.getElementById('confirmOverlay').addEventListener('click', function(e){ if(e.target===this) closeConfirm(); });
+
+render();
+</script>
+</body>
+</html>
